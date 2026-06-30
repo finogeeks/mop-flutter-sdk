@@ -7,10 +7,12 @@ import 'dart:async';
 import 'package:mop/mop.dart';
 import 'package:mop_example/test_page.dart';
 import 'package:mop_example/new_features_page.dart';
+import 'package:mop_example/trace_test_page.dart';
 
 void main() => runApp(MyApp());
 
 const toAppMessageChannel = MethodChannel("com.message.flutter_to_app");
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 class MyApp extends StatefulWidget {
   @override
@@ -43,7 +45,15 @@ class _MyAppState extends State<MyApp> {
       "703b9026be3d6bc5",
       "https://finchat-mop-b.finogeeks.club"
     );
-    List<FinStoreConfig> storeConfigs = [storeConfigA];
+
+    FinStoreConfig storeConfigC = FinStoreConfig(
+      "22LyZEib0gLTQdU3MUauAfJ/xujwNfM6OvvEqQyH4igA",
+      "703b9026be3d6bc5",
+      "https://staging-private.finogeeks.club",
+      cryptType: "SM",
+    );
+
+    List<FinStoreConfig> storeConfigs = [storeConfigA,storeConfigB,storeConfigC];
     Config config = Config(storeConfigs);
     config.language = LanguageType.English;
     config.baseLoadingViewClass = "LoadingView";
@@ -96,6 +106,46 @@ class _MyAppState extends State<MyApp> {
     final res = await Mop.instance.initSDK(config, uiConfig: uiconfig);
     print(res);
     Mop.instance.registerAppletHandler(MyAppletHandler());
+
+    // 注册 Trace 录制授权回调（可回溯功能）
+    Mop.instance.registerTraceAuthorizationHandler((params) async {
+      final appId = params['appId'] as String? ?? '';
+      print('========== [Trace] 授权回调被触发 ==========');
+      print('[Trace] 时间: ${DateTime.now()}');
+      print('[Trace] 完整参数: $params');
+      print('[Trace] appId: $appId');
+
+      // 弹框等待用户确认（不使用直接返回的方式）
+      final context = navigatorKey.currentContext;
+      if (context == null) {
+        print('[Trace] context 为空，默认拒绝');
+        print('============================================');
+        return {'allowed': false};
+      }
+
+      final bool? allowed = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (ctx) => AlertDialog(
+          title: const Text('埋点录制授权'),
+          content: Text('是否允许小程序「$appId」进行埋点录制？\n\n开启后小程序将记录您的操作行为用于回放分析。'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('拒绝'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('允许'),
+            ),
+          ],
+        ),
+      );
+
+      print('[Trace] 用户选择: ${allowed ?? false}');
+      print('============================================');
+      return {'allowed': allowed ?? false};
+    });
 
     Mop.instance.registerExtensionApi('getUserProfile', getUserProfile);
 
@@ -200,8 +250,8 @@ class _MyAppState extends State<MyApp> {
                     reLaunchMode: mode,
                     startParams: startParams);
                   Mop.instance.startApplet(request);
-
-                  // Mop.instance.qrcodeOpenApplet('https://api.finclip.com/api/v1/mop/runtime/applet/-f-MGYzN2Q1YTYzMmI2MWIyZg--');
+                  // Flutter 里面没有多进程，所以很多时候最好是单进程开启小程序。不然很多注册的回调没有反应
+                 // Mop.instance.qrcodeOpenApplet('https://staging-private.finogeeks.club/api/v1/mop/runtime/applet/-f-5c1a3cf5d84099f5--',isSingleProcess :true);
 
                 }),
                 _buildAppletItem(appletId, "finish", () {
@@ -225,6 +275,7 @@ class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorKey: navigatorKey,
       home: Scaffold(
         appBar: AppBar(
           title: const Text('凡泰极客小程序 Flutter 插件'),
@@ -252,6 +303,20 @@ class _MyAppState extends State<MyApp> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(builder: (context) => NewFeaturesPage()),
+                    );
+                  },
+                );
+              },
+            ),
+            Builder(
+              builder: (context) {
+                return IconButton(
+                  icon: Icon(Icons.fiber_manual_record),
+                  tooltip: 'Trace Tests',
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => TraceTestPage()),
                     );
                   },
                 );
