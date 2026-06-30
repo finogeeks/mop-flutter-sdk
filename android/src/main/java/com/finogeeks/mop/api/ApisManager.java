@@ -17,6 +17,7 @@ import com.finogeeks.mop.api.mop.AppletSearchModule;
 import com.finogeeks.mop.api.mop.AppletCacheModule;
 import com.finogeeks.mop.api.mop.FilePathModule;
 import com.finogeeks.mop.api.mop.FavoriteModule;
+import com.finogeeks.mop.api.mop.TraceModule;
 import com.finogeeks.mop.interfaces.Event;
 import com.finogeeks.mop.interfaces.IApi;
 
@@ -86,6 +87,7 @@ public class ApisManager {
         add(new AppletCacheModule(activity));
         add(new FilePathModule(activity));
         add(new FavoriteModule(activity));
+        add(new TraceModule(activity));
     }
 
     private void add(IApi api) {

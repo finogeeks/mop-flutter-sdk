@@ -1544,4 +1544,74 @@ class Mop {
     final Map ret = await _channel.invokeMethod('getFavoriteApplets', params);
     return Map<String, dynamic>.from(ret);
   }
+
+  // ==================== 小程序可回溯 (Trace) ====================
+
+  /// 注册可回溯录制授权回调
+  ///
+  /// 当 Android SDK 需要用户授权录制时，会回调到 [handler]。
+  /// handler 接收 Map<String, dynamic> 参数（包含 appId），
+  /// 返回 Map（包含 allowed: true/false）。
+  ///
+  /// 调用方示例：
+  /// ```dart
+  /// Mop.instance.registerTraceAuthorizationHandler((params) async {
+  ///   final appId = params['appId'];
+  ///   final bool allowed = await showAuthDialog(appId);
+  ///   return {'allowed': allowed};
+  /// });
+  /// ```
+  void registerTraceAuthorizationHandler(ExtensionApiHandler handler) {
+    _extensionApis['requestTraceAuthorization'] = handler;
+    // 扩展 API 名称也要注册到原生端，确保 ExtensionApiModule 能找到
+    _channel.invokeMethod("registerExtensionApi",
+        {"name": "requestTraceAuthorization"});
+    // 触发原生端设置 AppletTraceHandler 代理
+    _channel.invokeMethod('registerTraceAuthorizationHandler');
+  }
+
+  /// 获取指定小程序的录制文件列表
+  /// [apiServer] 服务器地址
+  /// [appId] 小程序ID
+  ///
+  /// 返回格式：{ "success": true, "data": { "list": ["/path/to/file1", ...] } }
+  Future<Map<String, dynamic>> getAppletTraceLogs(
+      String apiServer, String appId) async {
+    final Map ret = await _channel.invokeMethod('getAppletTraceLogs', {
+      'apiServer': apiServer,
+      'appId': appId,
+    });
+    return Map<String, dynamic>.from(ret);
+  }
+
+  /// 删除指定的录制文件
+  /// [filePath] 录制文件路径（从 getAppletTraceLogs 返回值中获取）
+  Future<bool> deleteAppletTraceLogFile(String filePath) async {
+    final Map ret = await _channel.invokeMethod('deleteAppletTraceLogFile', {
+      'filePath': filePath,
+    });
+    return ret['success'] == true;
+  }
+
+  /// 删除所有录制文件
+  /// 返回格式：{ "success": true }
+  Future<Map<String, dynamic>> deleteAllAppletTraceLogFiles() async {
+    final Map ret = await _channel.invokeMethod('deleteAllAppletTraceLogFiles');
+    return Map<String, dynamic>.from(ret);
+  }
+
+  /// 上传指定录制文件到 FinClip 管理后台
+  /// [apiServer] 服务器地址
+  /// [appId] 小程序ID
+  /// [filePath] 录制文件路径（从 getAppletTraceLogs 返回值中获取）
+  /// 返回格式：{ "success": true }
+  Future<Map<String, dynamic>> reportAppletTraceLog(
+      String apiServer, String appId, String filePath) async {
+    final Map ret = await _channel.invokeMethod('reportAppletTraceLog', {
+      'apiServer': apiServer,
+      'appId': appId,
+      'filePath': filePath,
+    });
+    return Map<String, dynamic>.from(ret);
+  }
 }
