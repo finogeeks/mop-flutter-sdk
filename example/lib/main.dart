@@ -20,6 +20,11 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
+  final _qrcodeCtrl = TextEditingController();
+  final _appIdCtrl = TextEditingController();
+  final _apiServerCtrl =
+      TextEditingController(text: 'https://api.finclip.com');
+
   @override
   void initState() {
     super.initState();
@@ -27,6 +32,14 @@ class _MyAppState extends State<MyApp> {
     Future.delayed(const Duration(seconds: 3), () {
          init();
     });
+  }
+
+  @override
+  void dispose() {
+    _qrcodeCtrl.dispose();
+    _appIdCtrl.dispose();
+    _apiServerCtrl.dispose();
+    super.dispose();
   }
 
   // Platform messages are asynchronous, so we initialize in an async method.
@@ -53,7 +66,14 @@ class _MyAppState extends State<MyApp> {
       cryptType: "SM",
     );
 
-    List<FinStoreConfig> storeConfigs = [storeConfigA,storeConfigB,storeConfigC];
+    FinStoreConfig storeConfigD = FinStoreConfig(
+      "22LyZEib0gLTQdU3MUauAfJ/xujwNfM6OvvEqQyH4igA",
+      "703b9026be3d6bc5",
+      "https://www.finclip.com",
+      cryptType: "SM",
+    );
+
+    List<FinStoreConfig> storeConfigs = [storeConfigA,storeConfigB,storeConfigC,storeConfigD];
     Config config = Config(storeConfigs);
     config.language = LanguageType.English;
     config.baseLoadingViewClass = "LoadingView";
@@ -326,6 +346,161 @@ class _MyAppState extends State<MyApp> {
         ),
         body: ListView(
           children: <Widget>[
+            // 二维码输入入口（默认单进程）
+            Container(
+              margin: EdgeInsets.only(left: 20, top: 20, right: 20),
+              padding: EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.green[50],
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.green[200]!),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '二维码打开小程序（单进程）',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.green[800],
+                    ),
+                  ),
+                  SizedBox(height: 8),
+                  TextField(
+                    controller: _apiServerCtrl,
+                    decoration: InputDecoration(
+                      hintText: '服务器地址',
+                      border: OutlineInputBorder(),
+                      contentPadding: EdgeInsets.symmetric(
+                          vertical: 8, horizontal: 10),
+                      isDense: true,
+                    ),
+                    style: TextStyle(fontSize: 13),
+                  ),
+                  SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _qrcodeCtrl,
+                          decoration: InputDecoration(
+                            hintText: '输入二维码 URL',
+                            border: OutlineInputBorder(),
+                            contentPadding: EdgeInsets.symmetric(
+                                vertical: 8, horizontal: 10),
+                            isDense: true,
+                          ),
+                          style: TextStyle(fontSize: 13),
+                        ),
+                      ),
+                      SizedBox(width: 8),
+                      ElevatedButton(
+                        onPressed: () async {
+                          final url = _qrcodeCtrl.text.trim();
+                          if (url.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('请输入二维码 URL')),
+                            );
+                            return;
+                          }
+                          try {
+                            await Mop.instance.qrcodeOpenApplet(
+                              url,
+                              isSingleProcess: true,
+                            );
+                          } catch (e) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('打开失败: $e')),
+                            );
+                          }
+                        },
+                        child: Text('打开'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            // 小程序 ID 输入入口（默认单进程）
+            Container(
+              margin: EdgeInsets.only(left: 20, top: 8, right: 20),
+              padding: EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.blue[50],
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.blue[200]!),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '小程序 ID 打开（单进程）',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.blue[800],
+                    ),
+                  ),
+                  SizedBox(height: 8),
+                  TextField(
+                    controller: _apiServerCtrl,
+                    decoration: InputDecoration(
+                      hintText: '服务器地址',
+                      border: OutlineInputBorder(),
+                      contentPadding: EdgeInsets.symmetric(
+                          vertical: 8, horizontal: 10),
+                      isDense: true,
+                    ),
+                    style: TextStyle(fontSize: 13),
+                  ),
+                  SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _appIdCtrl,
+                          decoration: InputDecoration(
+                            hintText: '输入小程序 AppId',
+                            border: OutlineInputBorder(),
+                            contentPadding: EdgeInsets.symmetric(
+                                vertical: 8, horizontal: 10),
+                            isDense: true,
+                          ),
+                          style: TextStyle(fontSize: 13),
+                        ),
+                      ),
+                      SizedBox(width: 8),
+                      ElevatedButton(
+                        onPressed: () async {
+                          final appId = _appIdCtrl.text.trim();
+                          if (appId.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('请输入小程序 AppId')),
+                            );
+                            return;
+                          }
+                          final apiServer = _apiServerCtrl.text.trim();
+                          try {
+                            final request = RemoteAppletRequest(
+                              apiServer: apiServer,
+                              appletId: appId,
+                              isSingleProcess: true,
+                            );
+                            await Mop.instance.startApplet(request);
+                          } catch (e) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('打开失败: $e')),
+                            );
+                          }
+                        },
+                        child: Text('打开'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
             _buildAppletWidget("5facb3a52dcbff00017469bd", "画图小程序", 0, {'query':'ramdom='+context.hashCode.toString()}),
             _buildAppletWidget("5f72e3559a6a7900019b5baa", "官方小程序", 1, {'query':'key=value'}),
             _buildAppletWidget("5f17f457297b540001e06ebb", "api测试小程序", 2, null),
