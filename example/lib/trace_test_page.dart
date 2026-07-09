@@ -7,9 +7,9 @@ class TraceTestPage extends StatefulWidget {
 }
 
 class _TraceTestPageState extends State<TraceTestPage> {
-  final _apiServerCtrl = TextEditingController(text: 'https://staging-private.finogeeks.club');
+  final _apiServerCtrl = TextEditingController(text: 'https://api.finclip.com');
   final _appIdCtrl =
-      TextEditingController(text: '3287491904422661');
+      TextEditingController(text: 'fc2337560593382213');
   final _filePathCtrl = TextEditingController();
 
   String _resultText = '';
