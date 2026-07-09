@@ -1,11 +1,11 @@
 PODS:
-  - FinApplet (2.49.9)
-  - FinAppletExt (2.49.9):
-    - FinApplet (= 2.49.9)
+  - FinApplet (2.52.7)
+  - FinAppletExt (2.52.7):
+    - FinApplet (= 2.52.7)
   - Flutter (1.0.0)
   - mop (0.1.1):
-    - FinApplet (= 2.49.9)
-    - FinAppletExt (= 2.49.9)
+    - FinApplet (= 2.52.7)
+    - FinAppletExt (= 2.52.7)
     - Flutter
 
 DEPENDENCIES:
@@ -24,11 +24,11 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/mop/ios"
 
 SPEC CHECKSUMS:
-  FinApplet: d407ebdcde26853f4f225ad02d0d11f79bb0e147
-  FinAppletExt: 3227835f489c447821427fe67d3e10a25e195511
+  FinApplet: df07f6af632c0ed2c7efbf0506a75d243045c52c
+  FinAppletExt: ee2e8c96d67d35e0c78fca6a6e524c73411015cb
   Flutter: e0871f40cf51350855a761d2e70bf5af5b9b5de7
-  mop: e21b13ae3ec9473eefbbd356cfbb782c4ec2e080
+  mop: 6518cfeba121c4e89a5e182c8b67311139eb882b
 
-PODFILE CHECKSUM: cdb76110f4e35e972c99aea72793c408566330a9
+PODFILE CHECKSUM: 010f8f80147b382958fb9349d95d003e8b2715ae
 
 COCOAPODS: 1.16.2

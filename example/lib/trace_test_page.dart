@@ -35,6 +35,55 @@ class _TraceTestPageState extends State<TraceTestPage> {
     super.dispose();
   }
 
+  Widget _buildAuthorizationHint() {
+    final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
+    final title = isIOS
+        ? '🔍 验证方法：打开小程序触发录制后，观察是否弹出授权对话框'
+        : '🔍 验证方法：打开小程序触发录制，运行：';
+    final description = isIOS
+        ? '看到“埋点录制授权”弹框，并可点击“允许”或“拒绝”，即表示小程序 '
+            'ft.setTraceEnable 成功触发授权。'
+        : '看到 "【SDK→TraceModule】requestUserAuthorization 被调用"'
+            '即表示小程序 ft.setTraceEnable 成功触发授权。';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(height: 8),
+        Text(
+          title,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            color: Colors.blue[900],
+          ),
+        ),
+        if (!isIOS)
+          Container(
+            margin: EdgeInsets.only(top: 4),
+            padding: EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: Colors.black87,
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Text(
+              'adb logcat -s TraceModule | grep -E "Trace|SDK|Flutter"',
+              style: TextStyle(
+                fontSize: 11,
+                fontFamily: 'monospace',
+                color: Colors.greenAccent,
+              ),
+            ),
+          ),
+        SizedBox(height: 4),
+        Text(
+          description,
+          style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -69,37 +118,7 @@ class _TraceTestPageState extends State<TraceTestPage> {
                   '触发时会弹出授权弹框，等待用户点击"允许"或"拒绝"后返回结果。',
                   style: TextStyle(fontSize: 13, color: Colors.blue[700]),
                 ),
-                SizedBox(height: 8),
-                Text(
-                  '🔍 验证方法：打开小程序触发录制，运行：',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.blue[900],
-                  ),
-                ),
-                Container(
-                  margin: EdgeInsets.only(top: 4),
-                  padding: EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.black87,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(
-                    'adb logcat -s TraceModule | grep -E "Trace|SDK|Flutter"',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontFamily: 'monospace',
-                      color: Colors.greenAccent,
-                    ),
-                  ),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  '看到 "【SDK→TraceModule】requestUserAuthorization 被调用"'
-                  '即表示小程序 ft.setTraceEnable 成功触发授权。',
-                  style: TextStyle(fontSize: 11, color: Colors.grey[600]),
-                ),
+                _buildAuthorizationHint(),
               ],
             ),
           ),
@@ -192,7 +211,7 @@ class _TraceTestPageState extends State<TraceTestPage> {
           ElevatedButton.icon(
             icon: Icon(Icons.delete_outline),
             label: Text('删除该文件'),
-            style: ElevatedButton.styleFrom(primary: Colors.orange),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.orange),
             onPressed: () async {
               final filePath = _filePathCtrl.text.trim();
               if (filePath.isEmpty) {
@@ -224,7 +243,7 @@ class _TraceTestPageState extends State<TraceTestPage> {
           ElevatedButton.icon(
             icon: Icon(Icons.delete_forever),
             label: Text('删除所有录制文件'),
-            style: ElevatedButton.styleFrom(primary: Colors.red),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
             onPressed: () {
               showDialog(
                 context: context,
@@ -275,7 +294,7 @@ class _TraceTestPageState extends State<TraceTestPage> {
           ElevatedButton.icon(
             icon: Icon(Icons.cloud_upload),
             label: Text('上传到后台'),
-            style: ElevatedButton.styleFrom(primary: Colors.green),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
             onPressed: () async {
               final apiServer = _apiServerCtrl.text.trim();
               final appId = _appIdCtrl.text.trim();
@@ -330,7 +349,7 @@ class _TraceTestPageState extends State<TraceTestPage> {
           ElevatedButton.icon(
             icon: Icon(Icons.play_arrow),
             label: Text('一键跑流程'),
-            style: ElevatedButton.styleFrom(primary: Colors.deepPurple),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.deepPurple),
             onPressed: () async {
               final apiServer = _apiServerCtrl.text.trim();
               final appId = _appIdCtrl.text.trim();
