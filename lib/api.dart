@@ -36,6 +36,14 @@ abstract class AppletHandler {
   ///
   Future<Map<String, dynamic>> getUserInfo();
 
+  ///
+  /// 获取用户信息（带小程序 appId）
+  /// 默认转调 [getUserInfo]，可按需重写以区分不同小程序
+  ///
+  Future<Map<String, dynamic>> getUserInfoWithAppId(String appId) {
+    return getUserInfo();
+  }
+
   /// 是否自定义胶囊里更多按钮的点击事件（该代理方法只对iOS端生效）
   bool customCapsuleMoreButtonClick(String appId);
 

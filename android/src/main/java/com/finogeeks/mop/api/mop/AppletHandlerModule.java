@@ -192,37 +192,15 @@ public class AppletHandlerModule extends BaseApi {
             @Nullable
             @Override
             public Map<String, String> getUserInfo() {
-                Log.d("AppletHandlerModule", "getUserInfo");
-                CountDownLatch latch = new CountDownLatch(1);
-                final Map<String, String>[] ret = new Map[1];
-                handler.post(() -> {
-                    channel.invokeMethod("extensionApi:getUserInfo", null, new MethodChannel.Result() {
-                        @Override
-                        public void success(Object result) {
-                            ret[0] = (Map<String, String>) result;
-                            latch.countDown();
-                        }
+                return requestUserInfo(null);
+            }
 
-                        @Override
-                        public void error(String errorCode, String errorMessage, Object errorDetails) {
-                            latch.countDown();
-                        }
-
-                        @Override
-                        public void notImplemented() {
-                            latch.countDown();
-                        }
-                    });
-                });
-                try {
-                    latch.await();
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
-                }
-                if (ret[0].size() > 0)
-                    return ret[0];
-                else
-                    return null;
+            @Nullable
+            @Override
+            public Map<String, String> getUserInfoWithAppId(@NotNull String appId) {
+                Map<String, Object> params = new HashMap<>();
+                params.put("appId", appId);
+                return requestUserInfo(params);
             }
 
             @Nullable
@@ -443,6 +421,43 @@ public class AppletHandlerModule extends BaseApi {
 
         });
         callback.onSuccess(null);
+    }
+
+    @Nullable
+    @SuppressWarnings("unchecked")
+    private Map<String, String> requestUserInfo(@Nullable Map<String, Object> params) {
+        Log.d("AppletHandlerModule", "requestUserInfo:" + params);
+        MethodChannel channel = MopPluginService.getInstance().getMethodChannel();
+        CountDownLatch latch = new CountDownLatch(1);
+        final Map<String, String>[] ret = new Map[1];
+        handler.post(() -> {
+            channel.invokeMethod("extensionApi:getUserInfo", params, new MethodChannel.Result() {
+                @Override
+                public void success(Object result) {
+                    ret[0] = (Map<String, String>) result;
+                    latch.countDown();
+                }
+
+                @Override
+                public void error(String errorCode, String errorMessage, Object errorDetails) {
+                    latch.countDown();
+                }
+
+                @Override
+                public void notImplemented() {
+                    latch.countDown();
+                }
+            });
+        });
+        try {
+            latch.await();
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+        if (ret[0] != null && ret[0].size() > 0) {
+            return ret[0];
+        }
+        return null;
     }
 
     private void getPhoneNumberResult(String event, Map param, ICallback callback) {

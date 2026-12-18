@@ -1236,6 +1236,10 @@ class Mop {
       handler.forwardApplet(Map<String, dynamic>.from(params));
     };
     _appletHandlerApis["getUserInfo"] = (params) {
+      final dynamic appId = params is Map ? params["appId"] : null;
+      if (appId is String && appId.isNotEmpty) {
+        return handler.getUserInfoWithAppId(appId);
+      }
       return handler.getUserInfo();
     };
     _appletHandlerApis["customCapsuleMoreButtonClick"] = (params) async {
