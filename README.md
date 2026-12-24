@@ -58,6 +58,30 @@
 mop: latest.version
 ```
 
+### iOS CocoaPods 接入
+
+使用 `mop 2.54.11` 时，在 Flutter 应用的 `ios/Podfile` 顶部添加 FinClip 的公开 FinPods 源。将 FinPods 放在 CocoaPods 公共源之前，并保留项目已配置的其他源。
+
+```ruby
+source 'https://git.finogeeks.com/cocoapods/FinPods'
+source 'https://cdn.cocoapods.org/'
+```
+
+`mop` 已声明 `FinApplet` 和 `FinAppletExt` 的版本。在应用的 `pubspec.yaml` 中更新 `mop` 依赖后，从应用根目录安装依赖。
+
+```sh
+flutter pub get
+(cd ios && pod install --repo-update)
+```
+
+如果升级时 `ios/Podfile.lock` 仍锁定旧版本，可以定向更新这两个 Pod。
+
+```sh
+(cd ios && pod update FinApplet FinAppletExt)
+```
+
+安装完成后，在 `ios/Podfile.lock` 中确认两个 Pod 都是 `2.54.11`，并且列在 `SPEC REPOS` 的 FinPods 源下。
+
 ## 🖥 示例
 
 ```flutter
