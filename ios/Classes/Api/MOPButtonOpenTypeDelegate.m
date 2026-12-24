@@ -27,7 +27,9 @@
 {
     FlutterMethodChannel *channel = [[MopPlugin instance] methodChannel];
     NSLog(@"getUserInfoWithAppletInfo:%@", channel);
-    [channel invokeMethod:@"extensionApi:getUserInfo" arguments:nil result:^(id _Nullable result) {
+    NSString *appId = appletInfo.appId;
+    NSDictionary *arguments = appId.length > 0 ? @{@"appId": appId} : nil;
+    [channel invokeMethod:@"extensionApi:getUserInfo" arguments:arguments result:^(id _Nullable result) {
         NSDictionary *userInfo;
         if (![result isKindOfClass:[NSDictionary class]]) {
             userInfo = @{@"errMsg":@"getUserInfo:fail return value format invalid"};
