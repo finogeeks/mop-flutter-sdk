@@ -1,7 +1,7 @@
 // swift-tools-version: 5.9
 import PackageDescription
 
-let finClipVersion: Version = "2.54.11"
+let finClipVersion: Version = "2.54.13"
 
 let package = Package(
     name: "mop",
