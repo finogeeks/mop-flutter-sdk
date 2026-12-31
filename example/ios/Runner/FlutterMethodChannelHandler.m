@@ -7,7 +7,7 @@
 
 #import "FlutterMethodChannelHandler.h"
 
-#import "UIApplication+FATPublic.h"
+#import <FinApplet/UIApplication+FATPublic.h>
 
 @interface FlutterMethodChannelHandler ()
 

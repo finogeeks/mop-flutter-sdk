@@ -82,6 +82,12 @@ flutter pub get
 
 安装完成后，在 `ios/Podfile.lock` 中确认两个 Pod 都是 `2.54.11`，并且列在 `SPEC REPOS` 的 FinPods 源下。
 
+### iOS Swift Package Manager 接入
+
+此接入方式要求 Flutter 3.41 或以上、iOS 13.0 或以上。Flutter 3.44 起默认启用 Swift Package Manager。应用通过 `pubspec.yaml` 添加 `mop` 后，Flutter 会加载插件的 Swift 包并解析 `FinApplet` 和 `FinAppletExt`。旧版 Flutter 可继续通过 CocoaPods 接入。
+
+已有应用切换到 SwiftPM 时，如果曾在宿主工程中直接声明 FinClip Pods，请移除这两项声明，避免重复链接。应用内其他插件仍可按各自支持的方式接入。当所有 iOS 依赖都支持 SwiftPM 时，可按 Flutter 指南移除应用的 CocoaPods 集成。仓库里的 `example` 保留了 Podfile，可在独立的工作区副本中验证纯 SwiftPM 接入。 [Flutter 应用接入指南](https://docs.flutter.dev/packages-and-plugins/swift-package-manager/for-app-developers)
+
 ## 🖥 示例
 
 ```flutter
@@ -440,7 +446,8 @@ module.exports = {
 │   ├── pubspec.yaml
 ├── ios                 // iOS源文件目录
 │   ├── Assets
-│   ├── Classes
+│   ├── mop/Package.swift
+│   ├── mop/Sources/mop
 │   │   ├── Api     // flutter-sdk API的iOS实现类
 │   │   │   ├── MOPAppletDelegate.h     // iOS SDK代理的实现类，会转发消息至AppletHandler
 │   │   │   ├── MOPAppletDelegate.m     // iOS SDK代理的实现类，会转发消息至AppletHandler
@@ -497,7 +504,7 @@ module.exports = {
 │   │   ├── Model
 │   │   │   ├── MopCustomMenuModel.h        // 自定义菜单Model
 │   │   │   └── MopCustomMenuModel.m
-│   │   ├── MopPlugin.h                     // flutter 与 iOS原生通信桥接类
+│   │   ├── include/mop/MopPlugin.h         // flutter 与 iOS原生通信桥接类
 │   │   ├── MopPlugin.m
 │   │   └── Utils           // 存放一些工具类
 │   │       ├── MOPApiConverter.h   // Api动态转换类（使用runtime将request动态转换为api实现类）

@@ -3,9 +3,9 @@
 #import "MOPApiRequest.h"
 #import "MOPApiConverter.h"
 #import "MOPAppletDelegate.h"
-#import <mop/MOPTools.h>
+#import "MOPTools.h"
 #import "MopShareView.h"
-#import <UIView+MOPFATToast.h>
+#import "UIView+MOPFATToast.h"
 
 @implementation MopEventStream {
     FlutterEventSink _eventSink;
