@@ -8,7 +8,7 @@
 #import "MOPAppletDelegate.h"
 #import "MopPlugin.h"
 #import "MopCustomMenuModel.h"
-#import <mop/MOPTools.h>
+#import "MOPTools.h"
 #import <objc/runtime.h>
 
 @interface NSString (FATEncode)

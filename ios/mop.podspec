@@ -12,8 +12,8 @@ A finclip miniprogram flutter sdk.
   s.license          = { :file => '../LICENSE' }
   s.author           = { 'finogeeks' => 'contact@finogeeks.com' }
   s.source           = { :path => '.' }
-  s.source_files = 'Classes/**/*'
-  s.public_header_files = 'Classes/**/*.h'
+  s.source_files = 'mop/Sources/mop/**/*.{h,m}'
+  s.public_header_files = 'mop/Sources/mop/**/*.h'
   s.dependency 'Flutter'
   s.ios.deployment_target = '9.0'
 

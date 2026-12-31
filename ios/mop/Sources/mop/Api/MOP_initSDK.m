@@ -5,7 +5,7 @@
 //  Created by 滔 on 2023/3/17.
 //
 
-#import "Mop_initSDK.h"
+#import "MOP_initSDK.h"
 #import "MOPTools.h"
 #import "MopPlugin.h"
 
