@@ -2,8 +2,6 @@
 apply plugin: 'com.android.library'
 
 apply plugin: 'kotlin-android'
-apply plugin: 'kotlin-kapt'
-apply plugin: 'kotlin-android-extensions'
 
 group 'com.finogeeks.mop'
 version '1.0'
@@ -62,7 +60,8 @@ rootProject.allprojects {
 
 
 android {
-    compileSdkVersion 28
+    namespace 'com.finogeeks.mop'
+    compileSdkVersion 36
 
     defaultConfig {
         minSdkVersion 21
@@ -76,19 +75,17 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = "17"
     }
     lintOptions {
         disable 'InvalidPackage'
     }
 }
 
-kapt {
-    arguments {
-        arg("moduleName", project.getName())
-    }
-}
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation 'com.finogeeks.lib:finapplet:__finapplet_version__'
