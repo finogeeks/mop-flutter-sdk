@@ -5,7 +5,7 @@
 //  Created by 杨涛 on 2020/2/27.
 //
 
-#import <Foundation/Foundation.h>
+#import <UIKit/UIKit.h>
 
 NS_ASSUME_NONNULL_BEGIN
 

@@ -20,13 +20,14 @@ git reset --hard
 cp -r pubspec.tpl.yaml pubspec.yaml
 sed -i "" "s/__mop_flutter_sdk_version__/${version}/g" pubspec.yaml
 
-# 更新iOS podspec
+# 同步 CocoaPods 和 SwiftPM 的 iOS SDK 版本
 if [[ -n "$iosVersion" && "$iosVersion" != "none" ]]; then
-    echo "更新mop.podspec====>"
-    cp -r ios/mop.podspec.tpl ios/mop.podspec
-    sed -i "" "s/__finapplet_version__/${iosVersion}/g" ios/mop.podspec
+    echo "更新 mop.podspec 和 Package.swift"
+    cp ios/mop.podspec.tpl ios/mop.podspec || exit 1
+    sed -i "" "s/__finapplet_version__/${iosVersion}/g" ios/mop.podspec || exit 1
+    sed -i "" "s/^let finClipVersion: Version = .*/let finClipVersion: Version = \"${iosVersion}\"/" ios/mop/Package.swift || exit 1
 else
-    echo "跳过 iOS podspec 更新（未设置版本号）"
+    echo "跳过 iOS SDK 版本更新（未设置版本号）"
 fi
 
 # 更新android gradle

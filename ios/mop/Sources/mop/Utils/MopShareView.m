@@ -9,7 +9,7 @@
 #import "MopPlugin.h"
 #import "MOPTools.h"
 #import <FinApplet/FinApplet.h>
-#import <UIView+MOPFATToast.h>
+#import "UIView+MOPFATToast.h"
 
 //获取安全区域距离
 #define kFinoSafeAreaTop        kFinoWindowSafeAreaInset.top
